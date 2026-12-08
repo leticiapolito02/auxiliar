@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Jogo da Velha</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, sans-serif; }
+    body {
+      margin: 0; min-height: 100vh; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; background: #121214; color: #fff; padding: 20px;
+    }
+    h1 { margin-bottom: 16px; font-size: 1.8rem; }
+    .cadastro, .jogo { display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 320px; }
+    .jogo { display: none; align-items: center; }
+    input {
+      padding: 12px; border-radius: 8px; border: 1px solid #323238;
+      background: #202024; color: #fff; font-size: 1rem;
+    }
+    button {
+      padding: 12px; border-radius: 8px; border: none; background: #8257e5;
+      color: #fff; font-size: 1rem; font-weight: bold; cursor: pointer;
+    }
+    button:active { opacity: 0.8; }
+    .status { font-size: 1.2rem; margin-bottom: 10px; text-align: center; min-height: 28px; }
+    .tabuleiro {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      width: 100%; aspect-ratio: 1 / 1; margin-bottom: 16px;
+    }
+    .celula {
+      background: #202024; border-radius: 12px; display: flex; align-items: center;
+      justify-content: center; font-size: 3rem; font-weight: bold; cursor: pointer;
+      user-select: none;
+    }
+    .celula.X { color: #04d361; }
+    .celula.O { color: #ff6b6b; }
+  </style>
+</head>
+<body>
+
+  <h1>Jogo da Velha</h1>
+
+  <!-- Tela inicial (equivalente ao cadastro de nomes) -->
+  <div class="cadastro" id="telaCadastro">
+    <input type="text" id="nomeX" placeholder="Nome do Jogador 1 (X)">
+    <input type="text" id="nomeO" placeholder="Nome do Jogador 2 (O)">
+    <button onclick="iniciarJogo()">Começar Jogo</button>
+  </div>
+
+  <!-- Tela do tabuleiro -->
+  <div class="jogo" id="telaJogo">
+    <div class="status" id="status"></div>
+    <div class="tabuleiro" id="tabuleiro"></div>
+    <button onclick="reiniciar()">Jogar Novamente</button>
+  </div>
+
+  <script>
+    let tabuleiro = ['', '', '', '', '', '', '', '', ''];
+    let jogadorAtual = 'X';
+    let nomeX = 'Jogador X', nomeO = 'Jogador O';
+    let jogoAtivo = false;
+
+    const combinacoesVitoria = [
+      [0,1,2], [3,4,5], [6,7,8], // Linhas
+      [0,3,6], [1,4,7], [2,5,8], // Colunas
+      [0,4,8], [2,4,6]           // Diagonais
+    ];
+
+    function iniciarJogo() {
+      nomeX = document.getElementById('nomeX').value.trim() || 'Jogador X';
+      nomeO = document.getElementById('nomeO').value.trim() || 'Jogador O';
+      document.getElementById('telaCadastro').style.display = 'none';
+      document.getElementById('telaJogo').style.display = 'flex';
+      reiniciar();
+    }
+
+    function reiniciar() {
+      tabuleiro = ['', '', '', '', '', '', '', '', ''];
+      jogadorAtual = 'X';
+      jogoAtivo = true;
+      atualizarStatus();
+      desenharTabuleiro();
+    }
+
+    function desenharTabuleiro() {
+      const divTab = document.getElementById('tabuleiro');
+      divTab.innerHTML = '';
+      tabuleiro.forEach((valor, index) => {
+        const celula = document.createElement('div');
+        celula.className = `celula ${valor}`;
+        celula.textContent = valor;
+        celula.onclick = () => jogar(index);
+        divTab.appendChild(celula);
+      });
+    }
+
+    function jogar(index) {
+      if (!jogoAtivo || tabuleiro[index] !== '') return;
+
+      tabuleiro[index] = jogadorAtual;
+      desenharTabuleiro();
+
+      if (verificarVitoria()) {
+        const vencedor = jogadorAtual === 'X' ? nomeX : nomeO;
+        document.getElementById('status').textContent = `🎉 ${vencedor} (${jogadorAtual}) venceu!`;
+        jogoAtivo = false;
+        return;
+      }
+
+      if (!tabuleiro.includes('')) {
+        document.getElementById('status').textContent = '👵 Deu velha! Empatou.';
+        jogoAtivo = false;
+        return;
+      }
+
+      jogadorAtual = jogadorAtual === 'X' ? 'O' : 'X';
+      atualizarStatus();
+    }
+
+    function atualizarStatus() {
+      const nome = jogadorAtual === 'X' ? nomeX : nomeO;
+      document.getElementById('status').textContent = `Vez de ${nome} (${jogadorAtual})`;
+    }
+
+    function verificarVitoria() {
+      return combinacoesVitoria.some(([a, b, c]) =>
+        tabuleiro[a] && tabuleiro[a] === tabuleiro[b] && tabuleiro[a] === tabuleiro[c]
+      );
+    }
+  </script>
+</body>
+</html>
